@@ -43,6 +43,12 @@ dev = [
 stigmergy-immunoreactive-guard = "stigmergy_immunoreactive_guard.cli:main"
 stigmergy-immunoreactive-guard-mcp = "stigmergy_immunoreactive_guard.mcp_server:main"
 
+[project.urls]
+Homepage = "https://github.com/skupriienko/stigmergy-immunoreactive-guard"
+Repository = "https://github.com/skupriienko/stigmergy-immunoreactive-guard.git"
+Interactive_Lab = "https://skupriienko.github.io/stigmergy-immunoreactive-guard/"
+Issues = "https://github.com/skupriienko/stigmergy-immunoreactive-guard/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
