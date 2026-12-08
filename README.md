@@ -1,60 +1,57 @@
-# stigmergy-immunoreactive-guard
+# stigmergy-guard
 
-[![CI](https://github.com/skupriienko/stigmergy-immunoreactive-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/stigmergy-immunoreactive-guard/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) ![Rust Core](https://img.shields.io/badge/rust-pure%20safe%20core-orange.svg)
+[![CI](https://github.com/skupriienko/stigmergy-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/stigmergy-guard/actions/workflows/ci.yml)
+![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-blue.svg)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![Safe Rust](https://img.shields.io/badge/rust-forbid(unsafe__code)-orange.svg)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
+![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg)
+![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
-Zero-dependency agent deadlock detector, stale-artifact apoptosis sweeper, token-spike guard, and negative-constraint classifier with Pure Safe Rust core.
+> Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
 
-## Why It Exists & Architecture
+## Why It Exists
 
-Autonomous agent swarms and long-running pipelines fail silently via coordination deadlocks, stale scratch bloat, runaway token spikes, and violated negative constraints. `stigmergy-immunoreactive-guard` provides fast, deterministic runtime hygiene checks backed by a `#![forbid(unsafe_code)]` Rust worker and pure-Python fallback.
-
-### Module Layout
-
-- `guard.py` — Composite bundle auditor for deadlocks, apoptosis sweeps, spike detection, and negative-constraint classification.
-- `rust_core/` — Pure Safe Rust stdio worker with exact pure-Python fallback parity.
-- `cli.py` & `mcp_server.py` — 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server.
-- `license_guard.py` — Commercial license token verification.
+Autonomous agent swarms and long-running pipelines rarely crash loudly; they stall on silent coordination deadlocks, accumulate expired scratch files, burn tokens in retry loops, or run destructive shell commands. `stigmergy-guard` provides deterministic runtime hygiene checks with zero runtime dependencies and a `#![forbid(unsafe_code)]` Rust worker.
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/skupriienko/stigmergy-immunoreactive-guard.git"
-```
+pip install "git+https://github.com/skupriienko/stigmergy-guard.git"
 
-Optional Pure Safe Rust worker build (falls back to exact-parity pure Python automatically if not built):
-
-```bash
+# Optional: build the Pure Safe Rust worker (falls back to pure Python automatically)
 cargo build --manifest-path rust/Cargo.toml --release
 ```
 
-## Quickstart
+## CLI Quickstart
 
-### CLI
+Available subcommands: `deadlocks`, `apoptosis`, `spikes`, `negativa`, `scan-fs`, `audit`, `verify-license`, `benchmark`, `mcp`.
 
 ```bash
-stigmergy-immunoreactive-guard deadlocks --input graph.json
-stigmergy-immunoreactive-guard scan-fs --path ./scratch
-stigmergy-immunoreactive-guard benchmark
+stigmergy-guard negativa "rm -rf /tmp/foo" --json
+stigmergy-guard scan-fs ./scratch
+stigmergy-guard benchmark
 ```
 
-Available CLI subcommands: `deadlocks`, `apoptosis`, `spikes`, `negativa`, `scan-fs`, `audit`, `verify-license`, `benchmark`, `mcp`.
-
-### Python API
+## Python API Quickstart
 
 ```python
-from stigmergy_immunoreactive_guard.guard import detect_deadlocks, detect_spikes
+from stigmergy_guard import classify_bash_negativa, detect_luhmann_log_spikes, detect_stigmergy_deadlocks
 
-print(detect_deadlocks([{"agent": "a", "waiting_on": "b"}, {"agent": "b", "waiting_on": "a"}]))
-print(detect_spikes([100, 120, 110, 9500]))
+deadlocks = detect_stigmergy_deadlocks([{"id": "worker-a", "last_mtime": 1000.0, "status": "running"}], now_ts=1200.0)
+spikes = detect_luhmann_log_spikes([10.0, 12.0, 11.0, 9.5, 11.0, 180.0], window=5, z_threshold=2.0)
+verdict = classify_bash_negativa("rm -rf /var/log/app")
 ```
 
-### MCP Server (Stdio JSON-RPC 2.0)
+See [`examples/quickstart.py`](examples/quickstart.py) for a runnable end-to-end script.
+
+## MCP Server Configuration
 
 ```json
 {
   "mcpServers": {
-    "stigmergy-immunoreactive-guard": {
-      "command": "stigmergy-immunoreactive-guard-mcp",
+    "stigmergy-guard": {
+      "command": "stigmergy-guard-mcp",
       "args": []
     }
   }
@@ -63,17 +60,23 @@ print(detect_spikes([100, 120, 110, 9500]))
 
 Exposed MCP tools: `stig_detect_deadlocks`, `stig_sweep_apoptosis`, `stig_detect_spikes`, `stig_classify_negativa`, `stig_scan_fs_apoptosis`, `stig_audit_bundle`, `stig_verify_license`, `stig_benchmark`.
 
-All MCP tools communicate over newline-delimited JSON-RPC 2.0 on `stdio` with deterministic outputs and zero external network calls.
+## Technical Architecture & Specialist Reference
 
-## Development & Verification
+- **`src/stigmergy_guard/engine.py` & `models.py`**: Composite runtime guard (`detect_stigmergy_deadlocks`, `sweep_apoptosis_ttl`, `detect_luhmann_log_spikes`, `classify_bash_negativa`, `scan_filesystem_apoptosis`, `audit_guard_bundle`).
+- **`src/stigmergy_guard/rust_core/` & `rust/`**: `#![forbid(unsafe_code)]` Pure Safe Rust stdio worker (`stigmergy_guard_core`) with exact pure-Python fallback parity.
+- **`src/stigmergy_guard/cli.py` & `mcp_server.py`**: 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server (`protocolVersion: 2026-07-28`).
+- **`src/stigmergy_guard/license_guard.py`**: Offline/online HMAC-SHA256 license token verification.
+- Full specification: [`docs/spec.md`](docs/spec.md).
 
-```bash
-pytest -q
-cargo test --manifest-path rust/Cargo.toml -q
-```
+## When NOT to Use
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- Do not use `stigmergy-guard` as a kernel-level sandbox or container isolation boundary (`seccomp`/`AppArmor`); `negativa` is a pre-execution command classifier, not an OS syscall filter.
+- Do not use it as a distributed tracing backend or log aggregator; it evaluates local snapshots and sliding numeric windows.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 
-Dual-licensed under **Apache-2.0** for open-source and **Community Seed** usage (`< 200` employees and `< $10M` annual revenue), and a commercial license for larger organizations. See [LICENSE](LICENSE) and [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) for details.
+Dual-licensed under **Apache-2.0** for open-source and **Community Seed** usage (`< 200` employees and `< $10M` annual revenue), and a commercial license for larger organizations. See [`LICENSE`](LICENSE) and [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md) for details.

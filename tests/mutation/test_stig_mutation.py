@@ -1,7 +1,7 @@
-"""Mutation-killing boundary tests for stigmergy-immunoreactive-guard."""
+"""Mutation-killing boundary tests for stigmergy-guard."""
 from __future__ import annotations
 
-from stigmergy_immunoreactive_guard import (
+from stigmergy_guard import (
     classify_bash_negativa,
     detect_stigmergy_deadlocks,
     sweep_apoptosis_ttl,

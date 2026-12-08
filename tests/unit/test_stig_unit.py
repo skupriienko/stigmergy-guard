@@ -1,9 +1,9 @@
-"""Unit tests for stigmergy-immunoreactive-guard."""
+"""Unit tests for stigmergy-guard."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from stigmergy_immunoreactive_guard import (
+from stigmergy_guard import (
     audit_guard_bundle,
     classify_bash_negativa,
     detect_luhmann_log_spikes,

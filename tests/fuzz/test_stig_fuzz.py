@@ -4,8 +4,8 @@ from __future__ import annotations
 import io
 import json
 
-from stigmergy_immunoreactive_guard.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
-from stigmergy_immunoreactive_guard.rust_core.fallback import (
+from stigmergy_guard.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from stigmergy_guard.rust_core.fallback import (
     classify_bash_negativa,
     detect_luhmann_log_spikes,
     detect_stigmergy_deadlocks,

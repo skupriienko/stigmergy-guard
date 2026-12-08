@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from stigmergy_immunoreactive_guard import cli, using_rust_backend
-from stigmergy_immunoreactive_guard.mcp_server import PROTOCOL_VERSION, TOOLS, handle_rpc_request
+from stigmergy_guard import cli, using_rust_backend
+from stigmergy_guard.mcp_server import PROTOCOL_VERSION, TOOLS, handle_rpc_request
 
 
 def test_rust_worker_binary_is_available() -> None:

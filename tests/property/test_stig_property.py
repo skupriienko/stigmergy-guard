@@ -4,7 +4,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from stigmergy_immunoreactive_guard import (
+from stigmergy_guard import (
     classify_bash_negativa,
     detect_luhmann_log_spikes,
     detect_stigmergy_deadlocks,

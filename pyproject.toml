@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stigmergy-immunoreactive-guard"
-version = "1.0.0"
-description = "Zero-dependency stigmergy mtime-velocity deadlock detector, apoptosis TTL sweeper, Luhmann rolling Z-score log-spike detector, and Via-Negativa destructive command interceptor with Pure Safe Rust core, CLI, and MCP server."
+name = "stigmergy-guard"
+version = "1.0.1"
+description = "Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—with a Safe Rust core and CLI/MCP."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -40,20 +40,22 @@ dev = [
 ]
 
 [project.scripts]
-stigmergy-immunoreactive-guard = "stigmergy_immunoreactive_guard.cli:main"
-stigmergy-immunoreactive-guard-mcp = "stigmergy_immunoreactive_guard.mcp_server:main"
+stigmergy-guard = "stigmergy_guard.cli:main"
+stigmergy-guard-mcp = "stigmergy_guard.mcp_server:main"
+stigmergy-immunoreactive-guard = "stigmergy_guard.cli:main"
+stigmergy-immunoreactive-guard-mcp = "stigmergy_guard.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/stigmergy-immunoreactive-guard"
-Repository = "https://github.com/skupriienko/stigmergy-immunoreactive-guard.git"
-Interactive_Lab = "https://skupriienko.github.io/stigmergy-immunoreactive-guard/"
-Issues = "https://github.com/skupriienko/stigmergy-immunoreactive-guard/issues"
+Homepage = "https://github.com/skupriienko/stigmergy-guard"
+Repository = "https://github.com/skupriienko/stigmergy-guard.git"
+Interactive_Lab = "https://skupriienko.github.io/stigmergy-guard/"
+Issues = "https://github.com/skupriienko/stigmergy-guard/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-stigmergy_immunoreactive_guard = ["py.typed"]
+stigmergy_guard = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

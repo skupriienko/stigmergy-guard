@@ -1,4 +1,4 @@
-"""Command-line interface for stigmergy-immunoreactive-guard (9 subcommands)."""
+"""Command-line interface for stigmergy-guard (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -32,7 +32,7 @@ def _emit(data: Any, *, as_json: bool = True) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="stigmergy-immunoreactive-guard",
+        prog="stigmergy-guard",
         description="Stigmergy deadlock detector, apoptosis TTL sweeper, Luhmann log-spike detector, and Via-Negativa guard.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
