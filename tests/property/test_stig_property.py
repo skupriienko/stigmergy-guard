@@ -1,4 +1,5 @@
 """Property-based tests (Hypothesis) for invariants and Rust/Python parity."""
+
 from __future__ import annotations
 
 from hypothesis import given, settings
@@ -32,7 +33,9 @@ def test_deadlock_invariants_and_parity(n_workers: int, elapsed: float) -> None:
     py_res = detect_stigmergy_deadlocks(workers, stall_threshold_sec=60.0, backend="python")
     assert py_res["zombie_count"] + py_res["healthy_count"] + py_res["stopped_count"] == n_workers
     if using_rust_backend():
-        assert detect_stigmergy_deadlocks(workers, stall_threshold_sec=60.0, backend="rust") == py_res
+        assert (
+            detect_stigmergy_deadlocks(workers, stall_threshold_sec=60.0, backend="rust") == py_res
+        )
 
 
 @given(
@@ -51,8 +54,14 @@ def test_apoptosis_invariants_and_parity(age: float, pinned: bool) -> None:
 
 
 @given(
-    rates=st.lists(st.floats(min_value=0.0, max_value=1000.0, allow_nan=False, allow_infinity=False), min_size=0, max_size=12),
-    cmd=st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), min_size=0, max_size=60),
+    rates=st.lists(
+        st.floats(min_value=0.0, max_value=1000.0, allow_nan=False, allow_infinity=False),
+        min_size=0,
+        max_size=12,
+    ),
+    cmd=st.text(
+        alphabet=st.characters(min_codepoint=32, max_codepoint=126), min_size=0, max_size=60
+    ),
 )
 @settings(max_examples=25)
 def test_spikes_and_negativa_parity(rates: list[float], cmd: str) -> None:

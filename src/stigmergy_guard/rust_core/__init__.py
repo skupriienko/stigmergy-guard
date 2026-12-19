@@ -1,4 +1,5 @@
 """Rust-first dispatch layer with exact pure-Python fallback parity."""
+
 from __future__ import annotations
 
 import time
@@ -102,11 +103,15 @@ def classify_bash_negativa_raw(
 def benchmark_backends(iterations: int = 200) -> dict[str, Any]:
     iters = max(1, min(int(iterations), 5000))
     workers = [
-        {"worker_id": "w1", "pid_alive": True, "last_mtime": 100.0, "prev_mtime": 100.0, "now_ts": 200.0}
+        {
+            "worker_id": "w1",
+            "pid_alive": True,
+            "last_mtime": 100.0,
+            "prev_mtime": 100.0,
+            "now_ts": 200.0,
+        }
     ]
-    resources = [
-        {"resource_id": "flag-1", "created_ts": 100.0, "ttl_seconds": 300.0}
-    ]
+    resources = [{"resource_id": "flag-1", "created_ts": 100.0, "ttl_seconds": 300.0}]
     rates = [10.0, 11.0, 9.5, 10.5, 10.0, 50.0]
     cmd = "rm -rf /"
 

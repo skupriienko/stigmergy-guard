@@ -1,4 +1,5 @@
 """Zero-dependency stigmergy immunoreactive guard with Pure Safe Rust core."""
+
 from __future__ import annotations
 
 from .engine import (

@@ -1,4 +1,5 @@
 """Core stigmergy-guard engine."""
+
 from __future__ import annotations
 
 import time

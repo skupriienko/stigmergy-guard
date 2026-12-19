@@ -1,4 +1,5 @@
 """Integration tests for CLI (9 commands), MCP server (8 tools), and Rust worker."""
+
 from __future__ import annotations
 
 import json
@@ -15,14 +16,24 @@ def test_rust_worker_binary_is_available() -> None:
 def test_cli_all_commands(tmp_path: Path) -> None:
     w_file = tmp_path / "workers.json"
     w_file.write_text(
-        json.dumps({"now_ts": 200.0, "workers": [{"worker_id": "w1", "pid_alive": True, "last_mtime": 100.0}]}),
+        json.dumps(
+            {
+                "now_ts": 200.0,
+                "workers": [{"worker_id": "w1", "pid_alive": True, "last_mtime": 100.0}],
+            }
+        ),
         encoding="utf-8",
     )
     assert cli.main(["deadlocks", str(w_file), "--json"]) == 0
 
     a_file = tmp_path / "resources.json"
     a_file.write_text(
-        json.dumps({"now_ts": 500.0, "resources": [{"resource_id": "f1", "created_ts": 100.0, "ttl_seconds": 300.0}]}),
+        json.dumps(
+            {
+                "now_ts": 500.0,
+                "resources": [{"resource_id": "f1", "created_ts": 100.0, "ttl_seconds": 300.0}],
+            }
+        ),
         encoding="utf-8",
     )
     assert cli.main(["apoptosis", str(a_file), "--json"]) == 0
@@ -36,7 +47,15 @@ def test_cli_all_commands(tmp_path: Path) -> None:
 
     aud_file = tmp_path / "audit.json"
     aud_file.write_text(
-        json.dumps({"now_ts": 200.0, "workers": [], "resources": [], "rates": [1.0, 1.0], "command": "echo hi"}),
+        json.dumps(
+            {
+                "now_ts": 200.0,
+                "workers": [],
+                "resources": [],
+                "rates": [1.0, 1.0],
+                "command": "echo hi",
+            }
+        ),
         encoding="utf-8",
     )
     assert cli.main(["audit", str(aud_file), "--json"]) == 0
@@ -60,7 +79,10 @@ def test_mcp_initialize_and_eight_tools(tmp_path: Path) -> None:
         ("stig_detect_spikes", {"rates": [1.0, 1.0]}),
         ("stig_classify_negativa", {"command": "echo ok"}),
         ("stig_scan_fs_apoptosis", {"path": str(tmp_path)}),
-        ("stig_audit_bundle", {"bundle": {"workers": [], "resources": [], "rates": [], "command": "echo ok"}}),
+        (
+            "stig_audit_bundle",
+            {"bundle": {"workers": [], "resources": [], "rates": [], "command": "echo ok"}},
+        ),
         ("stig_verify_license", {}),
         ("stig_benchmark", {"iterations": 5}),
     ]

@@ -1,4 +1,5 @@
 """Unit tests for stigmergy-guard."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -17,8 +18,20 @@ from stigmergy_guard import (
 
 def test_detect_stigmergy_deadlocks_catches_zombie() -> None:
     workers = [
-        {"worker_id": "w1", "pid_alive": True, "last_mtime": 100.0, "prev_mtime": 100.0, "now_ts": 200.0},
-        {"worker_id": "w2", "pid_alive": True, "last_mtime": 195.0, "prev_mtime": 180.0, "now_ts": 200.0},
+        {
+            "worker_id": "w1",
+            "pid_alive": True,
+            "last_mtime": 100.0,
+            "prev_mtime": 100.0,
+            "now_ts": 200.0,
+        },
+        {
+            "worker_id": "w2",
+            "pid_alive": True,
+            "last_mtime": 195.0,
+            "prev_mtime": 180.0,
+            "now_ts": 200.0,
+        },
     ]
     res = detect_stigmergy_deadlocks(workers, stall_threshold_sec=60.0, backend="python")
     assert res["status"] == "deadlock_detected"
@@ -71,7 +84,9 @@ def test_scan_fs_and_audit_bundle(tmp_path: Path) -> None:
 
     bundle = {
         "now_ts": 200.0,
-        "workers": [{"worker_id": "w1", "pid_alive": True, "last_mtime": 195.0, "prev_mtime": 190.0}],
+        "workers": [
+            {"worker_id": "w1", "pid_alive": True, "last_mtime": 195.0, "prev_mtime": 190.0}
+        ],
         "resources": [{"resource_id": "r1", "created_ts": 190.0, "ttl_seconds": 60.0}],
         "rates": [10.0, 10.0, 10.0],
         "command": "ls -la",

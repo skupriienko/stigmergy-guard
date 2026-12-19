@@ -1,4 +1,5 @@
 """Pure-Python fallback algorithms with exact parity to stigmergy-guard-worker."""
+
 from __future__ import annotations
 
 import math
@@ -64,7 +65,11 @@ def detect_stigmergy_deadlocks(
         last_mtime = float(item.get("last_mtime", 0.0))
         prev_mtime = float(item.get("prev_mtime", last_mtime))
         item_now = item.get("now_ts")
-        eff_now = float(item_now) if item_now is not None else (float(now_ts) if now_ts is not None else last_mtime)
+        eff_now = (
+            float(item_now)
+            if item_now is not None
+            else (float(now_ts) if now_ts is not None else last_mtime)
+        )
         thresh = max(1.0, float(item.get("stall_threshold_sec", global_thresh)))
         bytes_delta = float(item.get("bytes_written_delta", 0.0))
 

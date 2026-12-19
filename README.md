@@ -36,9 +36,15 @@ stigmergy-guard benchmark
 ## Python API Quickstart
 
 ```python
-from stigmergy_guard import classify_bash_negativa, detect_luhmann_log_spikes, detect_stigmergy_deadlocks
+from stigmergy_guard import (
+    classify_bash_negativa,
+    detect_luhmann_log_spikes,
+    detect_stigmergy_deadlocks,
+)
 
-deadlocks = detect_stigmergy_deadlocks([{"id": "worker-a", "last_mtime": 1000.0, "status": "running"}], now_ts=1200.0)
+deadlocks = detect_stigmergy_deadlocks(
+    [{"id": "worker-a", "last_mtime": 1000.0, "status": "running"}], now_ts=1200.0
+)
 spikes = detect_luhmann_log_spikes([10.0, 12.0, 11.0, 9.5, 11.0, 180.0], window=5, z_threshold=2.0)
 verdict = classify_bash_negativa("rm -rf /var/log/app")
 ```

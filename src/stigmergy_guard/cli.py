@@ -1,4 +1,5 @@
 """Command-line interface for stigmergy-guard (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -66,7 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     p_aud.add_argument("input_json", type=Path)
     p_aud.add_argument("--json", action="store_true")
 
-    p_lic = sub.add_parser("verify-license", help="Verify Community Seed or Commercial license token")
+    p_lic = sub.add_parser(
+        "verify-license", help="Verify Community Seed or Commercial license token"
+    )
     p_lic.add_argument("--token", default=None)
     p_lic.add_argument("--json", action="store_true")
 
@@ -81,20 +84,33 @@ def main(argv: list[str] | None = None) -> int:
         payload = _read_json_input(args.input_json)
         workers = payload["workers"] if isinstance(payload, dict) else payload
         now_ts = payload.get("now_ts") if isinstance(payload, dict) else None
-        thresh = float(payload.get("stall_threshold_sec", args.stall_threshold)) if isinstance(payload, dict) else args.stall_threshold
-        _emit(detect_stigmergy_deadlocks(workers, now_ts=now_ts, stall_threshold_sec=thresh), as_json=True)
+        thresh = (
+            float(payload.get("stall_threshold_sec", args.stall_threshold))
+            if isinstance(payload, dict)
+            else args.stall_threshold
+        )
+        _emit(
+            detect_stigmergy_deadlocks(workers, now_ts=now_ts, stall_threshold_sec=thresh),
+            as_json=True,
+        )
         return 0
     if args.command == "apoptosis":
         payload = _read_json_input(args.input_json)
         resources = payload["resources"] if isinstance(payload, dict) else payload
-        now_ts = float(payload.get("now_ts", args.now_ts)) if isinstance(payload, dict) else args.now_ts
+        now_ts = (
+            float(payload.get("now_ts", args.now_ts)) if isinstance(payload, dict) else args.now_ts
+        )
         _emit(sweep_apoptosis_ttl(resources, now_ts=now_ts), as_json=True)
         return 0
     if args.command == "spikes":
         payload = _read_json_input(args.input_json)
         rates = payload["rates"] if isinstance(payload, dict) else payload
         win = int(payload.get("window", args.window)) if isinstance(payload, dict) else args.window
-        z_t = float(payload.get("z_threshold", args.z_threshold)) if isinstance(payload, dict) else args.z_threshold
+        z_t = (
+            float(payload.get("z_threshold", args.z_threshold))
+            if isinstance(payload, dict)
+            else args.z_threshold
+        )
         _emit(detect_luhmann_log_spikes(rates, window=win, z_threshold=z_t), as_json=True)
         return 0
     if args.command == "negativa":

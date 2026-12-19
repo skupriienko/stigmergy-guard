@@ -1,4 +1,5 @@
 """Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for stigmergy-guard."""
+
 from __future__ import annotations
 
 import json
@@ -78,7 +79,11 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "stig_audit_bundle",
         "description": "Run full 4-check immunoreactive guard bundle audit.",
-        "inputSchema": {"type": "object", "required": ["bundle"], "properties": {"bundle": {"type": "object"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["bundle"],
+            "properties": {"bundle": {"type": "object"}},
+        },
     },
     {
         "name": "stig_verify_license",
@@ -150,15 +155,25 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(payload)}], "isError": False},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(payload)}],
+                    "isError": False,
+                },
             }
         except (KeyError, TypeError, ValueError, OSError) as exc:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps({"error": str(exc)})}], "isError": True},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps({"error": str(exc)})}],
+                    "isError": True,
+                },
             }
-    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+    return {
+        "jsonrpc": "2.0",
+        "id": req_id,
+        "error": {"code": -32601, "message": f"Method not found: {method}"},
+    }
 
 
 def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
@@ -179,7 +194,11 @@ def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) 
                 req = json.loads(raw)
                 resp = handle_rpc_request(req)
             except json.JSONDecodeError as exc:
-                resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}
+                resp = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": str(exc)},
+                }
         if resp is not None:
             out_stream.write(json.dumps(resp) + "\n")
             out_stream.flush()
