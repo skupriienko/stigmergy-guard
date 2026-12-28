@@ -79,13 +79,13 @@ Exposed MCP tools: `stig_detect_deadlocks`, `stig_sweep_apoptosis`, `stig_detect
 
 ## Competitive Comparison Matrix
 
-| Capability | `stigmergy-guard` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- |
-| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
-| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
-| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
-| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
-| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
+| Capability | `stigmergy-guard` | `ryk` | `amih/guardrail` | `agent-circuit-breaker` |
+| :--- | :---: | :---: | :---: | :---: |
+| Stigmergy deadlock detection | Built-in | No | Loop hash | No |
+| TTL scratch apoptosis scan | Built-in | No | No | No |
+| Sliding-window z-score spikes | Built-in | No | No | No |
+| Destructive bash classifier | Built-in (`negativa`) | Yes (+ Landlock) | No | Yes |
+| Runtime dependencies | `dependencies = []` | Local bin | Node | Minimal |
 
 ## When NOT to Use
 

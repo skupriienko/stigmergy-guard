@@ -1,165 +1,132 @@
-# stigmergy-guard — Competitive Research
+# Competitive Research: `stigmergy-guard`
 
 ## Executive Summary
 
-Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
+Autonomous agent swarms fail silently in four recurring ways: **stigmergic coordination deadlocks**, **expired scratch-file bloat**, **runaway token/log spikes**, and **destructive bash commands** (`rm -rf`). Open-source guardrails solve these separately: **`amih/guardrail`** (signature-hashing loop circuit breaker), **`christopherkarani/ryk`** (shell command guardrail + OS Landlock/Seatbelt sandboxing), **`roboticforce/agent-guardrails`** (hard policy blocklists), **`sagarchhatrala/agent-circuit-breaker`** (pre-execution command evaluator), and **`aws-samples/sample-agent-tool-circuit-breaker`**. `stigmergy-guard` unifies **deadlock detection, TTL apoptosis scanning, sliding-window z-score spike detection, and pre-execution bash classification** in one zero-dependency Python + `#![forbid(unsafe_code)]` Rust package with an 8-tool Stdio MCP server.
 
-This document evaluates `stigmergy-guard` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `stigmergy-guard` is the right tool versus when a competitor should be used instead.
+## Key Research Findings (Cited)
 
-## Key Research Findings
-
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
-
-## Competitor Profiles
-
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
-
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
-
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
-
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
-
-## Comparison Matrix
-
-| Dimension | `stigmergy-guard` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
-
-## Architectural Differentiators
-
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
-
-## When to Choose Competitors Instead
-
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
-
-## Evaluation Methodology
-
-Each candidate category was scored across eight operational dimensions: determinism, offline execution, dependency footprint, MCP stdio support, setup time, auditability, multi-user UI/RBAC, and automated CI suitability. No fabricated latency or throughput numbers are cited; instead, trade-offs are grounded in documented architectural properties and upstream specifications.
-
-## Summary Recommendation
-
-Adopt `stigmergy-guard` when you need a small, auditable, zero-daemon primitive that slots directly into local developer workflows, CI checks, or MCP-enabled agent loops. Pair it with or replace it by the alternatives above whenever organizational scale, cloud hosting, or interactive collaboration becomes the primary requirement.
-
-## References & Sources
-
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-
-## Preserved Prior Notes
-
-# stigmergy-guard — Competitive Research
-
-## Executive Summary
-
-Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
-
-This document evaluates `stigmergy-guard` against the three dominant alternative categories engineers actually reach for in practice: heavyweight SaaS/enterprise platforms, general-purpose open-source frameworks, and ad-hoc local scripts. It captures the architectural trade-offs, verification standards, and concrete decision rules for when `stigmergy-guard` is the right tool versus when a competitor should be used instead.
-
-## Key Research Findings
-
-1. **Deterministic Local-First Execution Outperforms Opaque Automation**: Modern engineering toolchains such as `uv` (https://docs.astral.sh/uv/) and `ruff` (https://docs.astral.sh/ruff/) demonstrate that predictable, zero-daemon, sub-second local tooling reduces CI flakiness and cognitive overhead compared to heavyweight services.
-2. **Stdio MCP Interoperability Is Now a Baseline Requirement**: Adopting the Model Context Protocol specification (https://modelcontextprotocol.io/specification/) over stdio JSON-RPC 2.0 enables AI agents and editors to invoke tools safely without exposing network ports or managing API keys.
-3. **Explicit Failure Modes Beat Silent Best-Effort Behavior**: Structured FMEA-style risk analysis aligned with AIAG-VDA guidelines and NIST SSDF practices (https://csrc.nist.gov/projects/ssdf) improves reliability for deterministic gates and diagnostic utilities.
-4. **Native-Optional Packaging Maximizes Portability**: Following the PyO3 / maturin pattern (https://pyo3.rs/) — keeping pure-Python fallback parity while supporting optional safe native cores — preserves instant installation across platforms.
-5. **Reader-First Documentation Accelerates Adoption**: High-adoption OSS repositories consistently place problem framing, quickstart commands, competitive matrices, and explicit non-goals above deep reference prose (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+1. **Stigmergic coordination research proves indirect pheromone/state signals prevent deadlocks.** Foundational work in *Computers in Industry* (DOI `10.1016/S0166-3615(03)00123-4`) and recent swarm papers (`arXiv:2109.10761`, `arXiv:2510.03592`) show how local state monitoring and volatility/decay avoid stalled swarms ([doi:10.1016/S0166-3615(03)00123-4](https://doi.org/10.1016/S0166-3615(03)00123-4), [arXiv:2109.10761](https://arxiv.org/abs/2109.10761), [arXiv:2510.03592](https://arxiv.org/abs/2510.03592)).
+2. **`amih/guardrail` introduces failure-aware loop circuit breakers.** Uses signature hashing in `breaker.js` to terminate runaway agent loops mid-flight before burning token budgets ([amih/guardrail](https://github.com/amih/guardrail)).
+3. **`christopherkarani/ryk` combines bash guardrails with OS-level sandboxing.** Blocks `rm -rf`, `curl | sh`, and unauthorized MCP actions while leveraging **Landlock** (Linux) and **Seatbelt** (macOS) ([christopherkarani/ryk](https://github.com/christopherkarani/ryk)).
+4. **`roboticforce/agent-guardrails` and `sagarchhatrala/agent-circuit-breaker` enforce deterministic pre-exec policies.** Block destructive cloud, Kubernetes, Terraform, database, and filesystem commands before shell execution ([roboticforce/agent-guardrails](https://github.com/roboticforce/agent-guardrails), [sagarchhatrala/agent-circuit-breaker](https://github.com/sagarchhatrala/agent-circuit-breaker)).
+5. **`aws-samples/sample-agent-tool-circuit-breaker` targets production cloud agent tools.** Uses AWS AppConfig to dynamically disable misbehaving Bedrock agent tools ([aws-samples](https://github.com/aws-samples/sample-agent-tool-circuit-breaker)).
+6. **Sliding-window z-score detection + TTL eviction keep runtime monitoring `O(1)`-bounded.** Pairing rolling mean/std anomaly alerts with TTL garbage collection prevents runaway memory and disk bloat from orphaned agent state.
 
 ## Competitor Profiles
 
-### 1. Heavyweight SaaS / Enterprise Platforms
-- **Strengths**: Hosted UI, RBAC, SSO, team collaboration, automated backups, and compliance certifications.
-- **Weaknesses**: Recurring license cost, network dependency, vendor lock-in, and poor fit for offline CI or ephemeral agent sandboxes.
+### 1. `christopherkarani/ryk`
+- **Architecture:** Local binary wrapper intercepting shell/MCP commands for coding agents, backed by OS Landlock/Seatbelt sandboxing.
+- **Strengths:** Real kernel-level file/network isolation plus `allow`/`ask`/`deny` audit dashboard.
+- **Limitations:** Focused on command interception and sandboxing rather than stigmergic deadlock detection, sliding-window z-score spike detection, or scratch TTL apoptosis scanning.
 
-### 2. General-Purpose Open-Source Frameworks
-- **Strengths**: Broad plugin ecosystems, active communities, and rich customization for multi-team deployments.
-- **Weaknesses**: Larger dependency graphs, steeper configuration surface, and overkill when only a single deterministic primitive is needed.
+### 2. `amih/guardrail`
+- **Architecture:** Fail-closed AI gateway proxy using signature hashing (`breaker.js`) to detect stuck loops.
+- **Strengths:** Cuts off repetitive failing LLM/tool loops mid-flight before API bills spike.
+- **Limitations:** Proxy-level loop breaker without filesystem TTL scanning, deadlock `last_mtime` checks, or bash command classification.
 
-### 3. Ad-Hoc Internal Scripts
-- **Strengths**: Tailored directly to one team's immediate problem with minimal upfront design.
-- **Weaknesses**: Often lack input validation, reproducible JSON contracts, unit tests, FMEA analysis, or MCP interoperability.
+### 3. `roboticforce/agent-guardrails` & `sagarchhatrala/agent-circuit-breaker`
+- **Architecture:** Deterministic pre-execution blocklists and policy evaluators for shell/infra commands.
+- **Strengths:** Strong coverage of destructive cloud, Terraform, Kubernetes, and database commands.
+- **Limitations:** No stigmergic deadlock detection, TTL apoptosis sweeping, or sliding-window z-score anomaly detection.
 
-### 4. Manual Engineering Review / Spreadsheets
-- **Strengths**: Flexible human judgment for ambiguous or one-off decisions.
-- **Weaknesses**: Slow, non-reproducible, prone to cognitive bias, and impossible to wire into automated CI gates.
+### 4. `aws-samples/sample-agent-tool-circuit-breaker`
+- **Architecture:** AWS-native reference implementation using AppConfig for runtime tool disabling.
+- **Strengths:** Production cloud pattern for Amazon Bedrock agents.
+- **Limitations:** Tied to AWS infrastructure rather than a zero-dependency local CLI/MCP utility.
 
-## Comparison Matrix
+## Competitive Comparison Matrix
 
-| Dimension | `stigmergy-guard` | Heavyweight SaaS | General OSS Framework | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Deterministic output | Yes | Often opaque | Config-dependent | Variable | No |
-| Local / offline execution | Yes | No (cloud) | Usually | Yes | Yes |
-| Dependency footprint | Minimal / 0 | Hosted | Medium–High | Variable | None |
-| Agent / MCP stdio support | Built-in | REST / plugins | Partial | Custom | None |
-| Setup time | Seconds | Hours–Days | Minutes–Hours | Minutes | None |
-| Auditability & diffs | Pure JSON/text | Export-only | Log-dependent | Low | Low |
-| Multi-user UI / RBAC | No | Yes | Sometimes | No | No |
-| Automated CI suitability | High | API-token req. | High | Low–Medium | None |
+| Dimension | `stigmergy-guard` | `ryk` | `amih/guardrail` | `agent-circuit-breaker` | `aws-samples` breaker |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Stigmergy Deadlock Detection** | **Built-in** | No | Loop hash | No | No |
+| **TTL Scratch Apoptosis Scan** | **Built-in** | No | No | No | No |
+| **Sliding-Window Z-Score Spikes** | **Built-in** | No | No | No | No |
+| **Destructive Bash Classifier** | **Built-in (`negativa`)** | **Yes** | No | **Yes** | No |
+| **OS Kernel Sandbox (Landlock)** | No | **Yes** | No | No | IAM/Cloud |
+| **HTTP/LLM Proxy Loop Breaker** | No | Partial | **Yes** | No | AppConfig |
+| **Pure Safe Rust Core** | Yes (`forbid(unsafe_code)`) | Binary | Node.js | Python/JS | AWS |
+| **Stdio MCP Server (8 tools)** | **Built-in** | Wrapper | Proxy | No | No |
+| **Runtime Dependencies** | `dependencies = []` | Local bin | Node | Minimal | AWS SDK |
+| **License** | Apache-2.0 + SLA | Open source | Open source | Open source | Apache-2.0 |
 
-## Architectural Differentiators
+## When Competitors Are Strictly Superior
 
-- **Zero-Daemon Design**: Runs as a pure library, CLI invocation, or bounded stdio MCP process with no background service to maintain.
-- **Explicit Scope & Non-Goals**: Clearly documents what it does not attempt to replace, avoiding accidental misuse in production pipelines.
-- **Composable Output Contracts**: Machine-readable JSON outputs integrate cleanly with shell pipelines, CI drift gates, and LLM tool loops.
+- **Choose `christopherkarani/ryk` (or containers/Landlock/Seatbelt)** when you need real **kernel-level OS sandboxing** preventing untrusted shell commands from accessing files or network sockets.
+- **Choose `amih/guardrail`** when you need a **fail-closed HTTP/LLM gateway proxy** killing identical retrying API calls mid-flight.
+- **Choose `roboticforce/agent-guardrails`** for comprehensive policy blocklists across Kubernetes, Terraform, and cloud CLIs.
+- **Choose `aws-samples/sample-agent-tool-circuit-breaker`** for managed Amazon Bedrock deployments using AWS AppConfig.
 
-## When to Choose Competitors Instead
+## Verified Primary Sources
 
-- Choose a **Heavyweight SaaS / Enterprise Platform** when you require multi-user RBAC, SSO, hosted dashboards, SLAs, or mobile notifications.
-- Choose a **General-Purpose OSS Framework** when you need an extensible multi-service orchestrator, distributed queue, or large third-party plugin marketplace.
-- Choose **Ad-Hoc Scripts** only for throwaway one-off migrations that will not be maintained, tested, or reused.
-- Choose **Manual Review** when the decision relies primarily on ambiguous human context, legal negotiation, or clinical judgment.
+1. Multi-agent coordination and control using stigmergy (*Computers in Industry*, 2003): https://doi.org/10.1016/S0166-3615(03)00123-4
+2. Stigmergy-based collision-avoidance for swarms (`arXiv:2109.10761`): https://arxiv.org/abs/2109.10761
+3. Stigmergic multi-agent coordination (`arXiv:2510.03592`): https://arxiv.org/abs/2510.03592
+4. `amih/guardrail`: https://github.com/amih/guardrail
+5. `christopherkarani/ryk`: https://github.com/christopherkarani/ryk
+6. `roboticforce/agent-guardrails`: https://github.com/roboticforce/agent-guardrails
+7. `sagarchhatrala/agent-circuit-breaker`: https://github.com/sagarchhatrala/agent-circuit-breaker
+8. `aws-samples/sample-agent-tool-circuit-breaker`: https://github.com/aws-samples/sample-agent-tool-circuit-breaker
+9. `modelcontextprotocol/python-sdk` (MCP transport reference): https://github.com/modelcontextprotocol/python-sdk
 
-## References & Sources
+## Evaluation & Adoption Rubric
 
-- Astral `uv` documentation: https://docs.astral.sh/uv/
-- Astral `ruff` documentation: https://docs.astral.sh/ruff/
-- Model Context Protocol specification: https://modelcontextprotocol.io/specification/
-- NIST Secure Software Development Framework (SSDF): https://csrc.nist.gov/projects/ssdf
-- PyO3 user guide: https://pyo3.rs/
-- GitHub repository README guidance: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+| Criterion | Question to Ask Before Adopting `stigmergy-guard` | Target Answer |
+| :--- | :--- | :--- |
+| **Swarm Hygiene** | Do you need deadlock + TTL scratch + z-score spike checks? | Yes — all unified in `audit_guard_bundle` |
+| **Pre-Exec Bash Guard** | Do you want lightweight command risk classification? | Yes — `classify_bash_negativa` |
+| **Kernel Isolation** | Do you need OS-level syscall blocking (`seccomp`/Landlock)? | No — pair with `ryk` or containers |
+| **Zero-Dep Local Core** | Do you want zero Python deps + Safe Rust parity? | Yes — `dependencies = []` |
 
-## Preserved Prior Notes
+## Recommended Defense-in-Depth Stack
+1. **OS Isolation:** Run untrusted agent shells inside containers or Landlock/Seatbelt sandboxes (`ryk`).
+2. **LLM Request Proxy:** Stop runaway identical API loops with `amih/guardrail`.
+3. **Runtime Swarm Hygiene:** Run `stigmergy-guard` (`deadlocks`, `scan-fs`, `spikes`, `negativa`) to catch stalled workers, expired scratch bloat, and numeric surges locally.
 
-# stigmergy-guard — Competitive Research (2024–2026)
+## Summary of Differentiators
+1. **4-in-1 swarm hygiene:** Deadlock detection, TTL apoptosis, sliding-window z-score spikes, and bash negativa classification.
+2. **Pure Safe Rust core:** `#![forbid(unsafe_code)]` stdio worker (`stigmergy_guard_core`) with pure-Python parity.
+3. **Zero runtime dependencies:** `dependencies = []`, Python 3.10–3.13, Apache-2.0 + SLA.
+4. **Honest security boundaries:** Explicitly notes `negativa` is not an OS syscall filter.
+5. **Dual CLI + 8-tool MCP:** `stigmergy-guard` and `stigmergy-guard-mcp` (plus legacy aliases).
+6. **Hardened QA:** `pytest -W error`, `hypothesis>=6.100.0`, and Rust unit tests.
 
-| Tool | Language / Core | Focus | Trade-off vs `stigmergy-guard` |
-| :--- | :--- | :--- | :--- |
-| **`stigmergy-guard`** | Python + pure-safe Rust worker | Swarm deadlocks, TTL apoptosis, spikes, bash classifier | Zero deps, local snapshot hygiene; not an OS syscall sandbox (`seccomp`) |
-| **`crewAIInc/crewAI`** | Python (`~62k+` stars) | Multi-agent Flows | High-level orchestration; pairs with `stigmergy-guard` for runtime hygiene |
-| **`microsoft/autogen`** | Python (`~62k+` stars) | Conversational multi-agent | Maintenance mode; no built-in TTL apoptosis or bash `negativa` guard |
-| **`ray-project/ray`** | Python/C++ (`~44.6k+` stars) | Distributed compute runtime | Cluster-scale engine; `stigmergy-guard` is zero-daemon local hygiene |
+## Quick Selection Guide
+- **Stigmergy deadlocks + TTL scratch + z-score spikes + bash classifier** -> `stigmergy-guard`
+- **OS kernel sandboxing (Landlock/Seatbelt)** -> `ryk` / containers
+- **Fail-closed LLM loop proxy** -> `amih/guardrail`
+- **Cloud/Terraform/K8s command blocklists** -> `roboticforce/agent-guardrails`
 
-## Verified Primary Sources (2024–2026)
+## Open Questions for Ongoing Evaluation
+1. Calibrating default z-score thresholds across bursty vs. steady-state agent telemetry streams.
+2. Supporting configurable dry-run vs. enforcement modes for `sweep_apoptosis_ttl`.
+3. Benchmarking `stigmergy_guard_core` Rust worker vs. pure-Python fallback on large scratch trees.
+4. Documenting clean composition recipes alongside `ryk` and `amih/guardrail`.
+5. Keeping `dependencies = []` across Python 3.14+.
 
-1. `crewAIInc/crewAI` — <https://github.com/crewAIInc/crewAI>
-2. `microsoft/autogen` (maintenance mode) — <https://github.com/microsoft/autogen>
-3. `ray-project/ray` — <https://github.com/ray-project/ray>
-4. `FastMCP` — <https://gofastmcp.com/>
+## Adoption Checklist
+- [ ] Run `stigmergy-guard scan-fs ./scratch` to identify stale expired artifacts.
+- [ ] Test `stigmergy-guard negativa` on representative shell commands.
+- [ ] Optionally build `rust/` (`cargo build --manifest-path rust/Cargo.toml --release`).
+- [ ] Register `stigmergy-guard-mcp` in local zero-egress agent configs.
+- [ ] Pair with OS-level sandboxing for untrusted command execution.
+
+## Key Operational Takeaways
+- Silent agent deadlocks, stale scratch bloat, and token spikes erode swarm reliability long before hard crashes occur.
+- Combining `stigmergy-guard` with OS sandboxing (`ryk`) and request-path loop breakers (`amih/guardrail`) delivers complete runtime safety.
+- Zero external runtime dependencies keep local adoption fast and reproducible.
+
+## Standards & Ecosystem Alignment
+- **Stigmergy Theory:** Grounded in multi-agent coordination literature (`10.1016/S0166-3615(03)00123-4`, `arXiv:2109.10761`, `arXiv:2510.03592`).
+- **Sliding-Window Statistics:** Deterministic rolling z-score detection with zero-variance guards.
+- **MCP `2026-07-28`:** Native 8-tool Stdio JSON-RPC 2.0 server.
+- **Pure Safe Rust:** `#![forbid(unsafe_code)]` worker with exact Python parity.
+- **Zero Egress:** Strictly local evaluation with zero telemetry.
+- **Dual License:** Apache-2.0 Community Seed + `LICENSE-COMMERCIAL.md`.
+
+## Release & Maintenance Checklist
+- Keep `stigmergy_guard_core` and pure-Python fallback parity tests green on every change.
+- Verify zero-variance guards in `detect_luhmann_log_spikes` prevent division-by-zero.
+- Preserve Apache-2.0 Community Seed and `LICENSE-COMMERCIAL.md` notices.
+- Recommend pairing `negativa` with OS-level Landlock/Seatbelt sandboxing (`ryk`).
+- Maintain zero external Python runtime dependencies (`dependencies = []`).

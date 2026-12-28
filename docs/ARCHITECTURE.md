@@ -1,176 +1,113 @@
-# stigmergy-guard — Architecture
+# Architecture: `stigmergy-guard` (v1.0.2)
 
-## Overview
+`stigmergy-guard` catches silent **agent deadlocks**, **stale scratch bloat**, **token/log spikes**, and **destructive bash commands** before they wreck production. It combines zero-dependency Python (`>=3.10`) with a **`#![forbid(unsafe_code)]` Pure Safe Rust stdio worker (`stigmergy_guard_core`)**, exact pure-Python fallback parity, a 9-subcommand CLI, and an 8-tool Stdio MCP server (`protocolVersion: 2026-07-28`).
 
-Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
-
-`stigmergy-guard` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
+## System Pipeline (ASCII Architecture)
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
++-----------------------------------------------------------------------+
+|  Entrypoints: CLI (`stigmergy-guard` | legacy alias) | 8-Tool MCP     |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 1: Runtime Hygiene Engine (`src/stigmergy_guard/engine.py`)    |
+|    - `detect_stigmergy_deadlocks`  : stale `last_mtime` worker stalls |
+|    - `sweep_apoptosis_ttl`         : TTL expiry for scratch artifacts |
+|    - `detect_luhmann_log_spikes`   : sliding-window z-score spike det |
+|    - `classify_bash_negativa`      : pre-exec destructive shell guard |
+|    - `scan_filesystem_apoptosis`   : live filesystem TTL scanner      |
+|    - `audit_guard_bundle`          : composite hygiene verdict        |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 2: Dual-Backend Core (`rust_core/` & `rust/` | Python Parity)  |
+|  - `#![forbid(unsafe_code)]` Pure Safe Rust stdio worker              |
+|  - Exact pure-Python fallback parity when Rust binary is not built    |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 3: License Guard & MCP (`license_guard.py` | `mcp_server.py`)  |
+|  - 8 MCP tools + HMAC-SHA256 license verification                     |
++-----------------------------------------------------------------------+
 ```
 
-## Module Layout
+## Module Layout & Real Symbols
 
-| Layer | Responsibility | Key Invariant |
+| Module Path | Responsibility | Key Symbols / Contracts |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| `src/stigmergy_guard/engine.py` | Core hygiene & guard API | `detect_stigmergy_deadlocks`, `sweep_apoptosis_ttl`, `detect_luhmann_log_spikes`, `classify_bash_negativa`, `scan_filesystem_apoptosis`, `audit_guard_bundle` |
+| `src/stigmergy_guard/models.py` | Typed result models | Structured deadlock, apoptosis, spike, and negativa verdicts |
+| `src/stigmergy_guard/rust_core/` | Rust worker bridge & parity | Pure Safe Rust stdio worker (`stigmergy_guard_core`) + pure-Python fallback |
+| `src/stigmergy_guard/cli.py` | CLI entrypoints (`stigmergy-guard`, `stigmergy-immunoreactive-guard`) | 9 subcommands (`deadlocks`, `apoptosis`, `spikes`, `negativa`, `scan-fs`, `audit`, `verify-license`, `benchmark`, `mcp`) |
+| `src/stigmergy_guard/mcp_server.py` | Stdio MCP server (`stigmergy-guard-mcp`) | 8 tools (`stig_detect_deadlocks`, `stig_sweep_apoptosis`, `stig_detect_spikes`, `stig_classify_negativa`, `stig_scan_fs_apoptosis`, `stig_audit_bundle`, `stig_verify_license`, `stig_benchmark`) |
+| `src/stigmergy_guard/license_guard.py` | Commercial license guard | Offline/online HMAC-SHA256 token verification |
+| `rust/` | Pure Safe Rust crate | `stigmergy_guard_core` (`#![forbid(unsafe_code)]`) |
 
-## Safety & Determinism Invariants
+## Core Correctness Invariants
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+1. **Stigmergy Deadlock Detection:** Flags running workers whose `last_mtime` falls stale relative to `now_ts`.
+2. **Sliding-Window Z-Score Spike Detection:** `detect_luhmann_log_spikes` isolates abrupt token/log surges using explicit `window` and `z_threshold` parameters.
+3. **TTL Apoptosis Hygiene:** `sweep_apoptosis_ttl` and `scan_filesystem_apoptosis` identify expired scratch files deterministically.
+4. **Pre-Execution Destructive Command Classifier:** `classify_bash_negativa` flags dangerous patterns (e.g., `rm -rf /var/log/app`) before execution.
+5. **Pure Safe Rust Parity:** Native worker compiles under `#![forbid(unsafe_code)]` with automatic exact-parity pure-Python fallback.
+6. **Zero Runtime Dependencies:** `dependencies = []` in `pyproject.toml`; pure stdlib Python `>=3.10`.
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## End-to-End Execution Flow
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+1. **Collect Snapshot:** Receive worker timestamps, sliding numeric metric windows, scratch directory paths, or proposed bash commands.
+2. **Dispatch Backend:** Route to `stigmergy_guard_core` Rust worker (if built) or pure-Python fallback.
+3. **Evaluate Checks:** Run deadlock, TTL apoptosis, z-score spike, and bash negativa classifiers independently or via `audit_guard_bundle`.
+4. **Emit Verdict:** Return deterministic JSON diagnostics or MCP tool response (`2026-07-28`).
 
-## Deployment & Operational Model
+## Typing, Quality & Verification Gates
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`stigmergy-guard-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+- **Type Checking:** `mypy` (`python_version = "3.10"`, `warn_return_any = true`, `warn_unused_configs = true`).
+- **Linting & Style:** `ruff` (`line-length = 100`, `target-version = "py310"`).
+- **Testing Matrix:** `pytest -W error`, `hypothesis>=6.100.0`, and Rust unit tests.
+- **Compatibility:** POSIX Linux & macOS, Python 3.10–3.13. Dual-licensed Apache-2.0 / Community Seed + `LICENSE-COMMERCIAL.md` + `NOTICE`.
 
-## Verification Checklist
+## Performance & Resource Profile
 
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
+| Check | Complexity | Backend | Network Egress |
+| :--- | :---: | :---: | :---: |
+| `deadlocks` | `O(w)` workers | Safe Rust / Python | None (0 bytes) |
+| `spikes` | `O(n)` sliding window | Safe Rust / Python | None (0 bytes) |
+| `negativa` | `O(c)` command length | Safe Rust / Python | None (0 bytes) |
+| `scan-fs` / `apoptosis` | `O(f)` directory entries | Safe Rust / Python | None (0 bytes) |
 
-## References
+## AIAG-VDA FMEA (Failure Modes & Effects Analysis)
 
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
+| # | Failure Mode | Effect | S | O | D | RPN | Mitigation |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | `negativa` treated as OS syscall sandbox | Bypassed host isolation | 9 | 2 | 2 | 36 | Documented: pair with `seccomp`/Landlock/Seatbelt |
+| 2 | Zero variance in flat metric window | Division by zero in z-score | 7 | 3 | 2 | 42 | Guard `std == 0` explicitly |
+| 3 | Rust worker unbuilt in local env | Slower batch runs | 3 | 4 | 2 | 24 | Exact-parity pure-Python fallback |
+| 4 | Clock skew between `last_mtime` & `now_ts` | False deadlock alert | 5 | 3 | 3 | 45 | Explicit `now_ts` input parameter |
+| 5 | Aggressive TTL flags active scratch file | Premature cleanup warning | 6 | 3 | 3 | 54 | Read-only scan before sweep |
+| 6 | Non-existent path in `scan-fs` | Unhandled traceback | 4 | 3 | 2 | 24 | Clean path guard & non-zero exit |
+| 7 | Malformed JSON payload via MCP | Parse failure | 5 | 3 | 2 | 30 | Strict JSON-RPC 2.0 validation |
 
-## Preserved Prior Notes
+## Security & Operational Boundaries
 
-# stigmergy-guard — Architecture
+- **Not a Kernel Sandbox:** `negativa` is a pre-execution command classifier, not an OS syscall filter (`seccomp`/`AppArmor`/`Landlock`/`Seatbelt`).
+- **Not a Distributed Tracing Backend:** Evaluates local snapshots and sliding numeric windows.
+- **Zero Egress:** Strictly local execution with zero cloud telemetry.
 
-## Overview
+## Packaging & Aliases
+- CLI: `stigmergy-guard` and `stigmergy-immunoreactive-guard` (9 subcommands).
+- MCP: `stigmergy-guard-mcp` and `stigmergy-immunoreactive-guard-mcp` (8 tools, `2026-07-28`).
+- Interactive Lab: `https://skupriienko.github.io/stigmergy-guard/`
+- License: Apache-2.0 (`<200` employees & `<$10M` revenue Community Seed) + `LICENSE-COMMERCIAL.md`.
 
-Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
+## Verification Summary
+- `pytest -W error` covers Python API, CLI, and MCP contracts.
+- `cargo test --manifest-path rust/Cargo.toml` verifies `stigmergy_guard_core`.
+- `examples/quickstart.py` validates end-to-end execution.
 
-`stigmergy-guard` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`stigmergy-guard-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# stigmergy-guard — Architecture
-
-`stigmergy-guard` provides deterministic runtime hygiene checks for autonomous agent swarms—detecting silent coordination deadlocks, expired scratch bloat (`apoptosis`), token/log spikes, and destructive bash commands (`negativa`)—with zero runtime dependencies and a `#![forbid(unsafe_code)]` Rust worker.
-
-## System Topology
-
-```text
-Agent Swarm Snapshot / Filesystem / Command String
-  -> engine.py (deadlocks, apoptosis, spikes, negativa, scan-fs, audit)
-  -> rust_core/ dispatch:
-       - Rust: stigmergy_guard_core (#![forbid(unsafe_code)] stdio worker)
-       - Python fallback: exact parity when worker absent
-  -> license_guard.py (HMAC-SHA256 commercial verification)
-  -> cli.py (9 subcommands) / mcp_server.py (MCP 2026-07-28, 8 tools)
-```
-
-## Failure Modes & Mitigations (FMEA)
-
-| Failure Mode | Impact | Mitigation |
-| :--- | :--- | :--- |
-| Silent coordination deadlock | Hung agent swarm | `detect_stigmergy_deadlocks` flags stale `last_mtime` |
-| Expired scratch accumulation | Disk exhaustion | `sweep_apoptosis_ttl` & `scan_filesystem_apoptosis` |
-| Retry-loop token spikes | Cost blowout | `detect_luhmann_log_spikes` z-score detector |
-| Destructive shell command | Data loss | `classify_bash_negativa` pre-execution classifier |
-
-See also: [spec.md](spec.md) and [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md).
+## Compatibility Matrix
+- Python `3.10`, `3.11`, `3.12`, `3.13` (POSIX Linux & macOS).
+- Rust edition 2021 (`#![forbid(unsafe_code)]`).
+- MCP `protocolVersion: 2026-07-28`.
