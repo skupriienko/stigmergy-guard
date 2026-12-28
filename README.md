@@ -10,8 +10,7 @@
 
 > Catch silent agent deadlocks, stale scratch bloat, token spikes, and destructive commands before they wreck production—backed by a Pure Safe Rust core, CLI, and MCP server.
 
-## Why It Exists
-
+## The Problem
 Autonomous agent swarms and long-running pipelines rarely crash loudly; they stall on silent coordination deadlocks, accumulate expired scratch files, burn tokens in retry loops, or run destructive shell commands. `stigmergy-guard` provides deterministic runtime hygiene checks with zero runtime dependencies and a `#![forbid(unsafe_code)]` Rust worker.
 
 ## Installation
@@ -23,7 +22,11 @@ pip install "git+https://github.com/skupriienko/stigmergy-guard.git"
 cargo build --manifest-path rust/Cargo.toml --release
 ```
 
-## CLI Quickstart
+## Quickstart
+
+Overview of this section for `stigmergy-guard`.
+
+### CLI
 
 Available subcommands: `deadlocks`, `apoptosis`, `spikes`, `negativa`, `scan-fs`, `audit`, `verify-license`, `benchmark`, `mcp`.
 
@@ -73,6 +76,16 @@ Exposed MCP tools: `stig_detect_deadlocks`, `stig_sweep_apoptosis`, `stig_detect
 - **`src/stigmergy_guard/cli.py` & `mcp_server.py`**: 9-subcommand CLI and stdio JSON-RPC 2.0 MCP server (`protocolVersion: 2026-07-28`).
 - **`src/stigmergy_guard/license_guard.py`**: Offline/online HMAC-SHA256 license token verification.
 - Full specification: [`docs/spec.md`](docs/spec.md).
+
+## Competitive Comparison Matrix
+
+| Capability | `stigmergy-guard` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
